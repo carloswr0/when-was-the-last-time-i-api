@@ -91,7 +91,7 @@ All routes under `/api/groups`, `/api/user`, and `/api/test` expect a valid JWT 
 
 1. Connect this repo to [Vercel](https://vercel.com) and set **Root Directory** if the repo is monorepo-style; for this repo, root is the project root.
 2. Set the same environment variables as in `.env.development.local`, with production values, in the Vercel project **Settings → Environment Variables**.
-3. Deploy: Vercel runs `npm run build`, which bundles `vercel-entry.ts` with **esbuild** to `api/index.js` and treats it as the serverless entry. `vercel.json` rewrites incoming requests to `/api`.
+3. Deploy: Vercel runs `npm run build`, which bundles `vercel-entry.ts` with **esbuild** to `api/index.js`. `vercel.json` sets the framework to Express, so Vercel detects `src/app.ts` and sends every request to it. Do not add a catch-all rewrite to `/api`: Express would then see every path as `/api` and return 404.
 
 Ensure `MONGO_DB_CONNECTION_STRING`, `JWT_SECRET_KEY`, and mail/URL variables are set for the deployment environment (Production / Preview).
 
@@ -113,7 +113,7 @@ when-was-the-last-time-i-api/
 │   ├── services/             # Business logic (auth, reminders)
 │   └── types/                # Shared TypeScript types (e.g. API responses)
 ├── vercel-entry.ts            # Serverless export for Vercel (`export default app`)
-├── vercel.json                # Vercel build + rewrite rules
+├── vercel.json                # Vercel framework + build settings
 ├── package.json
 ├── tsconfig.json
 ├── .env.development.local.sample  # Local development environment template
