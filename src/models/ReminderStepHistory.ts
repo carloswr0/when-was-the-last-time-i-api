@@ -39,5 +39,5 @@ export type ReminderStepHistoryType = mongoose.InferSchemaType<
   typeof reminderStepHistorySchema
 >;
 
-export const ReminderStepHistoryModel = (mongoose.models.ReminderHistory ??
+export const ReminderStepHistoryModel = (mongoose.models.ReminderStepHistory ??
   mongoose.model("ReminderStepHistory", reminderStepHistorySchema)) as Model<ReminderStepHistoryType>;
