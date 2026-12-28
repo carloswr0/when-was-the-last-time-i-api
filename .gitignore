@@ -3,3 +3,4 @@ api/index.js
 .env
 .vscode
 .vercel
+.env.development.local

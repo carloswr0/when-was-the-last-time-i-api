@@ -1,6 +1,7 @@
 import dotenv from "dotenv";
 
-dotenv.config();
+// Earlier files take priority; variables already set in the environment win over both
+dotenv.config({ path: [".env.development.local", ".env"] });
 
 const ENVIRONTMENT = {
   MONGO_DB_CONNECTION_STRING: process.env.MONGO_DB_CONNECTION_STRING,
