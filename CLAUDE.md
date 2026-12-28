@@ -23,7 +23,7 @@ REST API for tracking when things were last done. Users belong to groups, groups
 
 No test runner or linter is configured.
 
-The server needs `.env.development.local`, copied from `.env.development.local.sample`, and a reachable MongoDB. It exits if the connection fails.
+The server needs `.env.development.local`, copied from `.env.development.local.sample`, and a reachable MongoDB. If the connection fails, database routes return 503 and the next request retries. Mount `requireDatabase` on any new route that uses the database.
 
 ## Code conventions
 
