@@ -8,6 +8,7 @@ import ServerError, {
 import { sendError } from "../helpers/response.helper.ts";
 import type { ReminderType } from "../models/Reminder.ts";
 import reminderService from "../services/reminder.service.ts";
+import type { RequestWithMembership } from "./verifyRolePermissionAndBelonging.middleware.ts";
 
 export type RequestWithReminder = Request & { reminder: ReminderType };
 
@@ -19,6 +20,10 @@ function reminderParamId(
   return typeof s === "string" && s ? s : undefined;
 }
 
+/**
+ * Loads the reminder and checks that it belongs to the group in the URL.
+ * Must run after `verifyRolePermissionAndBelonging`, which sets `req.membership`.
+ */
 async function verifyReminder(
   req: Request,
   res: Response,
@@ -45,7 +50,12 @@ async function verifyReminder(
   }
 
   try {
+    const { membership } = req as RequestWithMembership;
     const reminder = await reminderService.getReminderById(reminderId);
+    if (String(reminder.remindersGroup) !== String(membership.remindersGroup)) {
+      // Same response as a missing reminder, so other groups' IDs are not revealed
+      throw new ServerError({ status: 404, message: "Reminder not found" });
+    }
     (req as RequestWithReminder).reminder = reminder;
     next();
   } catch (error) {
