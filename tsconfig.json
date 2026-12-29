@@ -1,26 +1,24 @@
 {
   "compilerOptions": {
-    "allowJs": true,
-    "noEmit": true,
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "target": "ES2022",
-    "types": [],
+    "types": ["node"],
+    "rootDir": "src",
+    "outDir": "dist",
     "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "rewriteRelativeImportExtensions": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "strict": true,
-    "jsx": "react-jsx",
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
-    "skipLibCheck": true,
-    "allowImportingTsExtensions": true,
-    "outDir": "dist"
+    "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "vercel-entry.ts"],
-  "exclude": ["node_modules"]
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
 }

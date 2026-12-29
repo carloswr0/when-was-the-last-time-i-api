@@ -1,4 +1,6 @@
 node_modules/
+dist/
+# Bundle from the former Express build
 api/index.js
 .env
 .vscode
