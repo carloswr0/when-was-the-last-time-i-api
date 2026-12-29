@@ -1,0 +1,27 @@
+meta {
+  name: Update reminder
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/groups/:group_id/reminder/:reminder_id
+  body: json
+  auth: inherit
+}
+
+params:path {
+  group_id: {{groupId}}
+  reminder_id: {{reminderId}}
+}
+
+body:json {
+  {
+    "title": "Water all the plants",
+    "description": null
+  }
+}
+
+docs {
+  Roles: `owner`, `admin`, `member`. Send at least one of `title`, `type`, `description`, `icon` or `bannerImage`.
+}

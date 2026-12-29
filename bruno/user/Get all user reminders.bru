@@ -1,0 +1,19 @@
+meta {
+  name: Get all user reminders
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/user/:user_id/get-all-reminders
+  body: none
+  auth: inherit
+}
+
+params:path {
+  user_id: {{userId}}
+}
+
+docs {
+  You can only list your own reminders.
+}

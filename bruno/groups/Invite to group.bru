@@ -1,0 +1,25 @@
+meta {
+  name: Invite to group
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/groups/:group_id/invite
+  body: json
+  auth: inherit
+}
+
+params:path {
+  group_id: {{groupId}}
+}
+
+body:json {
+  {
+    "email": "{{inviteEmail}}"
+  }
+}
+
+docs {
+  Roles: `owner`, `admin`. The email must belong to a registered user. Sends them an email.
+}

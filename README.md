@@ -94,6 +94,10 @@ Requires the [Vercel CLI](https://vercel.com/docs/cli) and a linked project.
 
 All routes under `/api/groups`, `/api/user`, and `/api/test` expect a valid JWT (see `src/auth/auth.guard.ts`).
 
+### Bruno collection
+
+The `bruno/` folder has a [Bruno](https://www.usebruno.com) request for every endpoint. Open the folder as a collection, select the **Local** environment and set the secret variables `email` and `password`. **Login** saves the token for the other requests. When you add or change a route, update its request too.
+
 ## Deployment (Vercel)
 
 1. Connect this repo to [Vercel](https://vercel.com) and set **Root Directory** if the repo is monorepo-style; for this repo, root is the project root.

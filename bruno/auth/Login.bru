@@ -1,0 +1,31 @@
+meta {
+  name: Login
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{email}}",
+    "password": "{{password}}"
+  }
+}
+
+script:post-response {
+  const token = res.body?.data?.auth_token;
+  if (token) {
+    const payload = token.split(".")[1];
+    bru.setVar("authToken", token);
+    bru.setVar("userId", JSON.parse(Buffer.from(payload, "base64").toString()).id);
+  }
+}
+
+docs {
+  Needs a verified email. Saves `authToken` and `userId`. The token expires after 7 days.
+}

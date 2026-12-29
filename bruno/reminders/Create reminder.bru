@@ -1,0 +1,36 @@
+meta {
+  name: Create reminder
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/groups/:group_id/reminder
+  body: json
+  auth: inherit
+}
+
+params:path {
+  group_id: {{groupId}}
+}
+
+body:json {
+  {
+    "title": "Water the plants",
+    "type": "recurring",
+    "frequency": 7,
+    "description": "The ones in the kitchen too",
+    "icon": null,
+    "bannerImage": null
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("reminderId", res.body.data.reminder.id);
+  }
+}
+
+docs {
+  Roles: `owner`, `admin`, `member`. `type` is `one_time` or `recurring`, and `frequency` is a required number. Saves `reminderId`.
+}

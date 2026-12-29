@@ -1,0 +1,19 @@
+meta {
+  name: Get group details
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/groups/:group_id
+  body: none
+  auth: inherit
+}
+
+params:path {
+  group_id: {{groupId}}
+}
+
+docs {
+  Roles: any member, including `invited`.
+}

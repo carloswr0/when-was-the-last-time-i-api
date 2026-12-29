@@ -1,0 +1,19 @@
+meta {
+  name: Accept invitation
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/groups/:group_id/accept-invitation
+  body: none
+  auth: inherit
+}
+
+params:path {
+  group_id: {{invitedGroupId}}
+}
+
+docs {
+  Role: `invited`. Log in as the invited user and run Get invited groups first.
+}

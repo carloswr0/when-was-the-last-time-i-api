@@ -1,0 +1,15 @@
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: {{authToken}}
+}
+
+docs {
+  1. Select the Local environment and set the secret variables `email` and `password`.
+  2. Run auth/Register, open the link in the email or copy its token into `verifyEmailToken`, and run auth/Verify email.
+  3. Run auth/Login. It saves `authToken` and `userId`, and every protected request uses them.
+  4. Create group and Create reminder save `groupId` and `reminderId` for the requests that follow.
+  5. Get invited groups saves `invitedGroupId`, which Accept invitation uses.
+}

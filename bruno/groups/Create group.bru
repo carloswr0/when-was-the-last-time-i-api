@@ -1,0 +1,29 @@
+meta {
+  name: Create group
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/groups
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "title": "Home",
+    "description": "Things to do at home",
+    "type": "shared"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("groupId", res.body.data.id);
+  }
+}
+
+docs {
+  `type` is `personal` or `shared`. `description` is optional. Saves `groupId`.
+}
