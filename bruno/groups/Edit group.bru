@@ -1,0 +1,27 @@
+meta {
+  name: Edit group
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/groups/:group_id
+  body: json
+  auth: inherit
+}
+
+params:path {
+  group_id: {{groupId}}
+}
+
+body:json {
+  {
+    "title": "Home and garden",
+    "description": "Things to do at home",
+    "type": "shared"
+  }
+}
+
+docs {
+  Roles: `owner`, `admin`. `type` is `personal` or `shared`. `description` is optional.
+}

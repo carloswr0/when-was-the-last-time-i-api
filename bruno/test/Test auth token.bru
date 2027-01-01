@@ -1,0 +1,11 @@
+meta {
+  name: Test auth token
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/test
+  body: none
+  auth: inherit
+}

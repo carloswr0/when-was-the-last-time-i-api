@@ -1,0 +1,22 @@
+meta {
+  name: Get invited groups
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/groups/invited
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  const invitation = res.body?.data?.[0];
+  if (invitation?.remindersGroup) {
+    bru.setVar("invitedGroupId", invitation.remindersGroup.id);
+  }
+}
+
+docs {
+  Lists pending invitations. Saves the group of the first one as `invitedGroupId`.
+}

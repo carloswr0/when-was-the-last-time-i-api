@@ -1,0 +1,19 @@
+meta {
+  name: Delete group
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/api/groups/:group_id
+  body: none
+  auth: inherit
+}
+
+params:path {
+  group_id: {{groupId}}
+}
+
+docs {
+  Role: `owner`. Also deletes the group's reminders, history and memberships.
+}

@@ -4,36 +4,40 @@ REST API for tracking when things were last done. Users belong to groups, groups
 
 ## Stack
 
-- Node.js 22+, ES modules. Node runs the `.ts` files directly, with no local compile step
+- Node.js 22.12+, ES modules. `nest build` compiles `src/` to `dist/`, because Node cannot run decorators directly
 - TypeScript 6, strict
-- Express 5
+- NestJS 12 on `@nestjs/platform-express` (Express 5)
+- `class-validator` and `class-transformer` for request bodies
 - MongoDB with Mongoose 9
 - JWT auth (`jsonwebtoken`), `bcrypt` for passwords
 - Nodemailer with Gmail
-- Vercel serverless, bundled with esbuild
+- Vercel serverless, using its NestJS preset
 
 ## Commands
 
 - `npm install`: install dependencies
-- `npm run dev`: start the server and restart on changes
-- `npm start`: start the server
+- `npm run dev`: compile, start the server and restart on changes
+- `npm start`: compile and start the server
 - `npx tsc --noEmit`: type-check. Run this after every code change
-- `npm run build`: bundle `vercel-entry.ts` to `api/index.js`, which is generated, so don't edit it
-- `npm run vercel-dev`: build, then run Vercel locally (needs the Vercel CLI)
+- `npm run build`: compile to `dist/`, which is generated, so don't edit it
+- `npm run start:prod`: run the compiled server
+- `npm run vercel-dev`: run Vercel locally (needs the Vercel CLI)
 
 No test runner or linter is configured.
 
-The server needs `.env.development.local`, copied from `.env.development.local.sample`, and a reachable MongoDB. If the connection fails, database routes return 503 and the next request retries. Mount `requireDatabase` on any new route that uses the database.
+The server needs `.env.development.local`, copied from `.env.development.local.sample`, and a reachable MongoDB. If the connection fails, database routes return 503 and the next request retries. Add `DatabaseGuard` to any new route that uses the database.
 
 ## Code conventions
 
-- **Layers:** router -> middleware -> controller -> service -> repository -> model. Controllers validate input and send responses, services hold business rules, and only repositories query the database. The groups, user and health controllers have no service and call repositories directly.
-- **Routes:** protect `:group_id` routes with `verifyRolePermissionAndBelonging([...roles])`.
-- **Imports:** include the `.ts` extension, and use `import type` for types.
-- **TypeScript syntax:** avoid enums, parameter properties and other syntax that Node cannot strip. Use `as const` objects or arrays instead.
-- **File names:** `<name>.<layer>.ts`, such as `auth.service.ts`. Models use PascalCase, such as `Reminder.ts`.
-- **Responses:** always use `sendSuccess` or `sendError`. Every response has the shape `{ success, message, data, error, meta }`.
-- **Errors:** throw `ServerError` with a status for expected failures. Controllers catch it and convert it with `apiErrorBodyFromServerError`.
-- **API types:** changes to `src/types/api-response.types.ts` must be matched in the UI.
+- **Layers:** guard -> validation pipe -> controller -> service -> repository -> model. Controllers map HTTP to service calls, services hold business rules, and only repositories query the database. The health controller has no service and calls a repository directly.
+- **Modules:** one folder per feature, such as `src/groups/`. `DatabaseModule` is global and provides every repository. Shared code is in `src/common/`.
+- **Guards:** use `@UseGuards(AuthGuard, DatabaseGuard)` on the controller, in that order. Protect `:group_id` routes with `@GroupRoles(...roles)` and `:reminder_id` routes with `@ReminderRoles(...roles)`.
+- **Validation:** describe bodies with DTO classes in the feature's `dto/` folder. Fields without a decorator are removed, and only the first error is returned. The auth routes validate in `AuthService` instead.
+- **Imports:** include the `.ts` extension, and use `import type` for types. Injected classes and DTOs need a normal import, because Nest reads them at runtime.
+- **TypeScript syntax:** avoid enums. Use `as const` objects or arrays instead.
+- **File names:** `<name>.<layer>.ts`, such as `auth.service.ts` or `save-group.dto.ts`. Models use PascalCase, such as `Reminder.ts`.
+- **Responses:** return the data from the controller and set the message with `@ResponseMessage()`. `ApiResponseInterceptor` wraps it as `{ success, message, data, error, meta }`. Nest answers `POST` with 201, so add `@HttpCode(200)` when nothing is created.
+- **Errors:** throw `ApiException(status, message, { code, field })` for expected failures. `ApiExceptionFilter` sends it, and turns anything unexpected into a logged 500.
+- **API types:** changes to `src/common/types/api-response.types.ts` must be matched in the UI.
 - **Models:** call `applyApiSerialization` on each schema so responses use `id` instead of `_id`. Reuse `mongoose.models.<Name>` before creating a model.
 - **Environment variables:** read them through `src/config/environment.config.ts`. When adding one, also update `.env.development.local.sample` and the root README.

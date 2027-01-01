@@ -6,18 +6,18 @@ REST API for **When Was the Last Time I**, an app for tracking reminders inside 
 
 | Layer | Technology |
 |--------|------------|
-| Runtime | Node.js (build targets **Node 22** on Vercel) |
-| Language | TypeScript (**strict**, ESM, `.ts` imports) |
-| HTTP | Express 5 |
+| Runtime | Node.js **22.12+** |
+| Language | TypeScript (**strict**, ESM, `.ts` imports, compiled with the Nest CLI) |
+| Framework | **NestJS 12** on `@nestjs/platform-express` (Express 5) |
+| Validation | **class-validator** and **class-transformer** |
 | Database | MongoDB via **Mongoose** |
 | Auth | **JWT** (`jsonwebtoken`), password hashing with **bcrypt** |
 | Email | **Nodemailer** (registration, password reset, etc.) |
-| CORS | **cors** |
-| Deployment | **Vercel** serverless (`vercel.json` + esbuild bundle) |
+| Deployment | **Vercel** serverless (NestJS preset, set in `vercel.json`) |
 
 ## Prerequisites
 
-- **Node.js** 22 or newer (recommended; matches the Vercel bundle target)
+- **Node.js** 22.12 or newer
 - A **MongoDB** instance (connection string)
 - For email flows: SMTP-compatible credentials (see environment variables)
 
@@ -67,7 +67,14 @@ The server listens on `PORT` from your environment file, or **3000** if `PORT` i
 npm start
 ```
 
-**Vercel locally** (builds the serverless bundle then runs `vercel dev`):
+**Compiled build**:
+
+```bash
+npm run build
+npm run start:prod
+```
+
+**Vercel locally**:
 
 ```bash
 npm run vercel-dev
@@ -85,13 +92,17 @@ Requires the [Vercel CLI](https://vercel.com/docs/cli) and a linked project.
 - `GET /api/user/:user_id/get-all-reminders` — aggregated reminders (authenticated)
 - `GET /api/test` — authenticated smoke test
 
-All routes under `/api/groups`, `/api/user`, and `/api/test` expect a valid JWT (see `auth.middleware.ts`).
+All routes under `/api/groups`, `/api/user`, and `/api/test` expect a valid JWT (see `src/auth/auth.guard.ts`).
+
+### Bruno collection
+
+The `bruno/` folder has a [Bruno](https://www.usebruno.com) request for every endpoint. Open the folder as a collection, select the **Local** environment and set the secret variables `email` and `password`. **Login** saves the token for the other requests. When you add or change a route, update its request too.
 
 ## Deployment (Vercel)
 
 1. Connect this repo to [Vercel](https://vercel.com) and set **Root Directory** if the repo is monorepo-style; for this repo, root is the project root.
 2. Set the same environment variables as in `.env.development.local`, with production values, in the Vercel project **Settings → Environment Variables**.
-3. Deploy: Vercel runs `npm run build`, which bundles `vercel-entry.ts` with **esbuild** to `api/index.js`. `vercel.json` sets the framework to Express, so Vercel detects `src/app.ts` and sends every request to it. Do not add a catch-all rewrite to `/api`: Express would then see every path as `/api` and return 404.
+3. Deploy: `vercel.json` sets the framework to NestJS, so Vercel detects `src/main.ts` and sends every request to it. Do not add a catch-all rewrite to `/api`: the app would then see every path as `/api` and return 404. If the project's **Build & Output Settings** override the build command or output directory, clear them.
 
 Ensure `MONGO_DB_CONNECTION_STRING`, `JWT_SECRET_KEY`, and mail/URL variables are set for the deployment environment (Production / Preview).
 
@@ -100,27 +111,27 @@ Ensure `MONGO_DB_CONNECTION_STRING`, `JWT_SECRET_KEY`, and mail/URL variables ar
 ```
 when-was-the-last-time-i-api/
 ├── src/
-│   ├── app.ts                 # Express app: middleware, route mounting
-│   ├── index.ts               # Local server entry (listens unless VERCEL is set)
-│   ├── config/                # env, MongoDB, mailer
-│   ├── constants/             # shared constants (e.g. error codes)
-│   ├── controllers/          # HTTP handlers (auth, groups, reminders, user, health)
-│   ├── helpers/              # responses, errors, auth helpers
-│   ├── middlewares/          # JWT auth, group/reminder checks, role checks
-│   ├── models/               # Mongoose schemas (User, Reminder, groups, history, steps)
-│   ├── repositories/         # Data access layer
-│   ├── routers/              # Route definitions (nested reminders under groups)
-│   ├── services/             # Business logic (auth, reminders)
-│   └── types/                # Shared TypeScript types (e.g. API responses)
-├── vercel-entry.ts            # Serverless export for Vercel (`export default app`)
-├── vercel.json                # Vercel framework + build settings
+│   ├── main.ts                # Entry point, locally and on Vercel
+│   ├── app.module.ts          # Root module: feature modules, global pipe, filter, interceptor
+│   ├── app.controller.ts      # Authenticated smoke test
+│   ├── auth/                  # Register, login, email verification, password reset, JWT guard
+│   ├── groups/                # Groups, invitations, membership and role guard
+│   ├── reminders/             # Reminders inside a group
+│   ├── users/                 # Reminders across a user's groups
+│   ├── health/                # API and database health checks
+│   ├── database/              # Connection, Mongoose models, repositories
+│   ├── mail/                  # Nodemailer service
+│   ├── common/                # Shared decorators, errors, filter, interceptor, validation, types
+│   └── config/                # Environment variables
+├── nest-cli.json
+├── vercel.json                # Vercel framework preset
 ├── package.json
 ├── tsconfig.json
 ├── .env.development.local.sample  # Local development environment template
-└── api/index.js               # Generated by `npm run build` (gitignored)
+└── dist/                      # Generated by `npm run build` (gitignored)
 ```
 
-**Flow:** Routers call controllers; controllers use services and repositories; repositories use Mongoose models. Middleware enforces authentication and group/reminder membership and roles before mutating group-scoped resources.
+**Flow:** Guards check the token, connect to the database, and check group membership and roles. The validation pipe checks the body, then the controller calls a service, which uses repositories built on Mongoose models. An interceptor wraps the result in the standard response shape, and an exception filter does the same for errors.
 
 ## License
 

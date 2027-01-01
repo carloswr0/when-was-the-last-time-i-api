@@ -2,12 +2,13 @@
   "name": "when-was-the-last-time-i-api",
   "version": "1.0.0",
   "description": "",
-  "main": "index.ts",
+  "main": "dist/main.js",
   "scripts": {
-    "build": "esbuild vercel-entry.ts --bundle --platform=node --target=node22 --format=esm --outfile=api/index.js --packages=external",
-    "start": "node src/index.ts",
-    "dev": "node --watch src/index.ts",
-    "vercel-dev": "npm run build && vercel dev"
+    "build": "nest build",
+    "start": "nest start",
+    "dev": "nest start --watch",
+    "vercel-dev": "vercel dev",
+    "start:prod": "node --enable-source-maps dist/main.js"
   },
   "repository": {
     "type": "git",
@@ -22,24 +23,27 @@
   },
   "homepage": "https://github.com/carloswr0/when-was-the-last-time-i-api#readme",
   "dependencies": {
+    "@nestjs/common": "^12.8.0",
+    "@nestjs/core": "^12.8.0",
+    "@nestjs/platform-express": "^12.8.0",
     "bcrypt": "^6.0.0",
-    "cors": "^2.8.6",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
     "dotenv": "^17.2.3",
-    "express": "^5.2.1",
-    "express-handlebars": "^8.0.6",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.2.1",
-    "nodemailer": "^8.0.2"
+    "nodemailer": "^8.0.2",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
+    "@nestjs/cli": "^12.1.0",
     "@types/bcrypt": "^6.0.0",
-    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^25.6.0",
     "@types/nodemailer": "^8.0.0",
-    "ts-node": "^10.9.2",
-    "esbuild": "^0.27.0",
     "typescript": "^6.0.3"
-  }
+  },
+  "engines": { "node": "24.x" }
 }

@@ -1,0 +1,19 @@
+meta {
+  name: Get group reminders
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/groups/:group_id/reminder
+  body: none
+  auth: inherit
+}
+
+params:path {
+  group_id: {{groupId}}
+}
+
+docs {
+  Roles: any member, including `invited`.
+}

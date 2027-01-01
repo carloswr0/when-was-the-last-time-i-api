@@ -1,0 +1,19 @@
+meta {
+  name: Verify email
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/verify-email?verify_email_token={{verifyEmailToken}}
+  body: none
+  auth: none
+}
+
+params:query {
+  verify_email_token: {{verifyEmailToken}}
+}
+
+docs {
+  The token is in the link of the verification email. It expires after 24 hours.
+}
