@@ -7,7 +7,7 @@ auth:bearer {
 }
 
 docs {
-  1. Select the Local environment and set the secret variables `email` and `password`.
+  1. Select the Local or Production environment and set the secret variables `email` and `password`.
   2. Run auth/Register, open the link in the email or copy its token into `verifyEmailToken`, and run auth/Verify email.
   3. Run auth/Login. It saves `authToken` and `userId`, and every protected request uses them.
   4. Create group and Create reminder save `groupId` and `reminderId` for the requests that follow.

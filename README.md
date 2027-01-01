@@ -96,7 +96,7 @@ All routes under `/api/groups`, `/api/user`, and `/api/test` expect a valid JWT 
 
 ### Bruno collection
 
-The `bruno/` folder has a [Bruno](https://www.usebruno.com) request for every endpoint. Open the folder as a collection, select the **Local** environment and set the secret variables `email` and `password`. **Login** saves the token for the other requests. When you add or change a route, update its request too.
+The `bruno/` folder has a [Bruno](https://www.usebruno.com) request for every endpoint. Open the folder as a collection, select the **Local** or **Production** environment and set the secret variables `email` and `password`. **Login** saves the token for the other requests. When you add or change a route, update its request too.
 
 ## Deployment (Vercel)
 
